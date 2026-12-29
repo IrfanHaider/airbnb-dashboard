@@ -24,14 +24,8 @@ st.set_page_config(
 # ── DB connection ───────────────────────────────────────────────────────────
 @st.cache_resource
 def get_engine():
-    USER     = st.secrets["db_user"]
-    PASSWORD = st.secrets["db_password"]
-    HOST     = st.secrets["db_host"]
-    PORT     = st.secrets["db_port"]
-    DATABASE = st.secrets["db_name"]
-    # Use SSL for Neon (cloud), skip SSL for localhost
-    sslmode = "disable" if HOST in ("localhost", "127.0.0.1") else "require"
-    url = f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}?sslmode={sslmode}"
+    # Use full URL from secrets (works for both Neon cloud and localhost)
+    url = st.secrets["database_url"].replace("postgresql://", "postgresql+psycopg2://", 1)
     return create_engine(url, connect_args={"connect_timeout": 10})
 
 @st.cache_data(ttl=300)
