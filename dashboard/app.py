@@ -24,12 +24,16 @@ st.set_page_config(
 # ── DB connection ───────────────────────────────────────────────────────────
 @st.cache_resource
 def get_engine():
-    USER     = st.secrets.get("db_user",     "postgres")
-    PASSWORD = st.secrets.get("db_password", "odoo")
-    HOST     = st.secrets.get("db_host",     "localhost")
-    PORT     = st.secrets.get("db_port",     "5432")
-    DATABASE = st.secrets.get("db_name",     "postgres")
-    return create_engine(f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}")
+    USER     = st.secrets["db_user"]
+    PASSWORD = st.secrets["db_password"]
+    HOST     = st.secrets["db_host"]
+    PORT     = st.secrets["db_port"]
+    DATABASE = st.secrets["db_name"]
+    url = (
+        f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
+        f"?sslmode=require"
+    )
+    return create_engine(url, connect_args={"connect_timeout": 10})
 
 @st.cache_data(ttl=300)
 def run_query(sql, params=None):
@@ -259,7 +263,6 @@ with col6:
                ROUND(AVG(CASE WHEN NOT has_parking THEN price END)::NUMERIC,2)
         FROM listings_clean {WHERE}
     """, params)
-    # Rename values before melt so legend shows "With" / "Without"
     df_am_melted = df_am.melt(id_vars="amenity", value_vars=["with_it", "without_it"])
     df_am_melted["variable"] = df_am_melted["variable"].map(
         {"with_it": "With", "without_it": "Without"}
