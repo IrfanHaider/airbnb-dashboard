@@ -1,0 +1,104 @@
+============================================================
+AIRBNB DATA CLEANING REPORT
+Generated : 2026-12-29 11:12
+============================================================
+Raw shape        : 91,954 rows × 90 columns
+Clean shape      : 59,905 rows × 46 columns
+Rows removed     : 32,049
+Columns removed  : 44
+
+── KEY TRANSFORMATIONS ──
+
+── STEP 1: LOAD ──────────────────────────────────────────────
+Raw shape : 91,954 rows × 90 columns
+
+── STEP 2: COLUMN SELECTION ──────────────────────────────────
+Kept 42 columns (dropped 48 HTML/redundant cols)
+
+── STEP 3: DUPLICATES ────────────────────────────────────────
+Duplicate listing IDs found : 0
+Rows after dedup : 91,954
+
+── STEP 4: PRICE ─────────────────────────────────────────────
+Sample raw price : ['$267.50', '$127.00', '$137.50', '$228.00', '$290.00']
+Zero-price listings : 0  → set to NaN (likely data error)
+Price range : $10.00 – $75,000.00  | median $175.00
+
+── STEP 5: RATE COLUMNS ──────────────────────────────────────
+  host_response_rate sample : []
+  host_response_rate → float, range nan–nan
+  host_acceptance_rate sample : []
+  host_acceptance_rate → float, range nan–nan
+
+── STEP 6: BATHROOMS ─────────────────────────────────────────
+Unique formats : ['1 bath', '1 shared bath', '1.5 baths', '2 baths', '1 private bath', '2.5 baths', '0 shared baths', '3 baths', '0 baths', '1.5 shared baths']
+bathrooms range : 0.0 – 30.0
+
+── STEP 7: AMENITIES ─────────────────────────────────────────
+amenities_count range : 0 – 99
+WiFi availability : 93.3%
+
+── STEP 8: BOOLEAN COLUMNS ───────────────────────────────────
+  host_is_superhost raw values : {'f': 74150, 't': 17804}
+  host_identity_verified raw values : {'t': 90444, 'f': 1510}
+  instant_bookable raw values : {nan: 91954}
+Superhost rate : 19.4%
+
+── STEP 9: DATES ─────────────────────────────────────────────
+  host_since → datetime | 91954 unparseable → NaN
+  first_review → datetime | 20694 unparseable → NaN
+  last_review → datetime | 20694 unparseable → NaN
+days_since_last_review : median 177 days
+
+── STEP 10: NEIGHBOURHOOD ────────────────────────────────────
+Unique neighbourhoods : 33 → 33 (after title casing)
+
+── STEP 11: NUMERIC VALIDATION ───────────────────────────────
+accommodates out of [1,50] : 0 rows → NaN
+minimum_nights > 365 : 24 rows → NaN  (not a short-term rental)
+Price outliers (IQR flag) : 3754 rows  (kept — flagged for analyst)
+
+── STEP 12: MISSING VALUE STRATEGY ──────────────────────────
+Null % per column (top 15):
+host_acceptance_rate            100.000000
+host_response_rate              100.000000
+host_response_time              100.000000
+host_since                      100.000000
+neighbourhood_group_cleansed    100.000000
+instant_bookable                100.000000
+price                            34.853296
+review_scores_location           22.548231
+review_scores_value              22.548231
+review_scores_checkin            22.544968
+review_scores_communication      22.527568
+review_scores_accuracy           22.521043
+review_scores_cleanliness        22.515606
+review_scores_rating             22.504731
+first_review                     22.504731
+
+Dropping 6 columns with >50% nulls: ['host_acceptance_rate', 'host_response_rate', 'host_response_time', 'host_since', 'neighbourhood_group_cleansed', 'instant_bookable']
+  review_scores_rating: filled 20694 NaN → median 4.83
+  review_scores_accuracy: filled 20709 NaN → median 4.87
+  review_scores_cleanliness: filled 20704 NaN → median 4.81
+  review_scores_checkin: filled 20731 NaN → median 4.93
+  review_scores_communication: filled 20715 NaN → median 4.96
+  review_scores_location: filled 20734 NaN → median 4.85
+  review_scores_value: filled 20734 NaN → median 4.75
+  bedrooms: filled 45 NaN → median 1.0
+  beds: filled 1990 NaN → median 1.0
+  bathrooms: filled 118 NaN → median 1.0
+  reviews_per_month: filled 20694 NaN → 0 (no reviews yet)
+  price: dropped 32049 rows with no price
+
+── STEP 13: DTYPES OPTIMISATION ──────────────────────────────
+Memory after optimisation : 24.4 MB
+
+── STEP 14: PLOTS ────────────────────────────────────────────
+  Saved: data\clean\plots\null_heatmap.png
+  Saved: data\clean\plots\price_distribution.png
+  Saved: data\clean\plots\room_type.png
+
+── STEP 15: EXPORT ───────────────────────────────────────────
+Clean file saved → data\clean\listings_clean.csv
+Final shape : 59,905 rows × 46 columns
+(Started with 91,954 rows × 90 columns)
