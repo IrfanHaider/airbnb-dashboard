@@ -29,10 +29,9 @@ def get_engine():
     HOST     = st.secrets["db_host"]
     PORT     = st.secrets["db_port"]
     DATABASE = st.secrets["db_name"]
-    url = (
-        f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
-        f"?sslmode=require"
-    )
+    # Use SSL for Neon (cloud), skip SSL for localhost
+    sslmode = "disable" if HOST in ("localhost", "127.0.0.1") else "require"
+    url = f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}?sslmode={sslmode}"
     return create_engine(url, connect_args={"connect_timeout": 10})
 
 @st.cache_data(ttl=300)
